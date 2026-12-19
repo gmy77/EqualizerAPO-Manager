@@ -1,0 +1,22 @@
+# Example only: distance alignment for a fictional 5.1 room.
+# Reference speaker distance: 3.00 m. Speed of sound: 343 m/s.
+# Delay = (reference distance - speaker distance) / 343 * 1000.
+
+Preamp: -8 dB
+
+# Front L/R at 2.00 m -> 2.9 ms
+Channel: L R
+Delay: 2.9 ms
+
+# Center at 1.80 m -> 3.5 ms
+Channel: C
+Delay: 3.5 ms
+
+# LFE at 2.20 m -> 2.3 ms
+Channel: LFE
+Delay: 2.3 ms
+Filter: ON LP Fc 120 Hz
+
+# Surrounds at 3.00 m -> reference, no delay
+Channel: SL SR
+Delay: 0 ms

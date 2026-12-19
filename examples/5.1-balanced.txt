@@ -1,0 +1,23 @@
+# Generic 5.1 starting profile
+# Review every gain and delay for your own speakers before daily use.
+
+# Leave headroom for positive channel gains.
+Preamp: -8 dB
+
+Channel: L R
+Preamp: +1 dB
+Filter: ON HP Fc 40 Hz
+
+Channel: C
+Preamp: +3 dB
+Filter: ON HP Fc 80 Hz
+Filter: ON PK Fc 2500 Hz Gain +1.5 dB Q 1.2
+
+Channel: LFE
+Preamp: +4 dB
+Filter: ON LP Fc 120 Hz
+Filter: ON HP Fc 25 Hz
+
+Channel: SL SR
+Preamp: +2 dB
+Filter: ON HP Fc 80 Hz

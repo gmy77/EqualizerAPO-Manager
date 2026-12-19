@@ -1,0 +1,9 @@
+backups/
+__pycache__/
+*.py[cod]
+*.zip
+.venv/
+.idea/
+.vscode/
+screenshots-temp/
+.gh-config/

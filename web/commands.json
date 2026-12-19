@@ -1,0 +1,245 @@
+{
+  "commands": [
+    {
+      "id": "preamp",
+      "name": "Preamp",
+      "cat": "Base",
+      "syntax": "Preamp: -6 dB",
+      "summary": "Alza o abbassa il livello dei canali selezionati. È il comando che crea il margine per evitare la distorsione (clipping).",
+      "details": "<p>Il valore è in decibel. Se sullo stesso canale ci sono più righe <code>Preamp</code>, i valori si <b>sommano</b>: un Preamp globale di −6 dB più uno di −3 dB sul canale L danno −9 dB su L.</p><p>Regola pratica: il Preamp globale dovrebbe valere almeno l'opposto del guadagno positivo più alto tra i tuoi filtri. Se boosti +4 dB a 60 Hz, metti almeno −4 dB di Preamp, altrimenti il segnale supera 0 dBFS e distorce.</p><p>I valori positivi sono possibili ma pericolosi: servono solo per compensare casse molto inefficienti, mai per «sentire più forte».</p>",
+      "example": "Preamp: -6.5 dB",
+      "warn": ""
+    },
+    {
+      "id": "channel",
+      "name": "Channel",
+      "cat": "Base",
+      "syntax": "Channel: L R",
+      "summary": "Sceglie a quali canali si applicano i comandi successivi. Resta attivo fino al prossimo Channel.",
+      "details": "<p>Identificatori: <code>L</code> <code>R</code> <code>C</code> <code>LFE</code> <code>SL</code> <code>SR</code> <code>RL</code> <code>RR</code> <code>RC</code>, la parola <code>all</code>, oppure i numeri da <code>1</code> a <code>8</code>.</p><p>Vale per Preamp, Filter, Delay, Copy, GraphicEQ, Convolution e VSTPlugin. Non vale per Device, Stage, Include, If/Eval, che hanno regole proprie.</p><p><b>Attenzione ai bassi:</b> molti sistemi applicano il bass management <i>dopo</i> EqualizerAPO, quindi un filtro solo su LFE può non toccare i bassi ridiretti alle casse. Per tagliare o correggere le basse frequenze, applicale a tutti i canali.</p>",
+      "example": "Channel: L R\nPreamp: -3 dB",
+      "warn": ""
+    },
+    {
+      "id": "filter",
+      "name": "Filter",
+      "cat": "Filtri",
+      "syntax": "Filter: ON PK Fc 1000 Hz Gain -3 dB Q 1.4",
+      "summary": "Aggiunge un filtro al canale selezionato: campana, passa-alto, passa-basso, shelving, notch, all-pass.",
+      "details": "<p>Il numero dopo <code>Filter</code> è ignorato: <code>Filter 1:</code> e <code>Filter:</code> funzionano uguale. Con <code>BW Oct</code> al posto di <code>Q</code> si indica la larghezza di banda (formato FBQ2496).</p><p>Tipi e parametri sono nella tabella qui sotto. Per i filtri passa-basso e passa-alto il guadagno non esiste: sono tagli, non campane.</p>",
+      "example": "Filter: ON PK Fc 60 Hz Gain -4 dB Q 6\nFilter: ON HP Fc 30 Hz\nFilter: ON LS Fc 200 Hz Gain 2 dB",
+      "warn": "Un Q molto alto (sopra 8–10) crea un taglio strettissimo: utile contro un ronzio, inutile per correggere una stanza."
+    },
+    {
+      "id": "graphiceq",
+      "name": "GraphicEQ",
+      "cat": "Filtri",
+      "syntax": "GraphicEQ: 25 6; 40 4.5; 63 3; 100 1.5; 160 0",
+      "summary": "Equalizzatore grafico a punti: una serie di coppie frequenza/guadagno, unite da linee rette.",
+      "details": "<p>Fuori dai punti indicati la risposta è piatta. È il formato tipico delle curve già pronte (AutoEQ, REW, correzioni di cuffie).</p><p>L'interpolazione è lineare sull'asse logaritmico delle frequenze, quindi i punti devono essere distribuiti in modo sensato: pochi punti larghi per curve morbide, molti punti per seguire una curva misurata.</p>",
+      "example": "GraphicEQ: 25 6; 40 4.5; 63 3; 100 1.5; 160 0; 250 0; 400 0; 630 0; 1000 0; 1600 0; 2500 0; 4000 0; 6300 1.5; 10000 3; 16000 3",
+      "warn": ""
+    },
+    {
+      "id": "convolution",
+      "name": "Convolution",
+      "cat": "Filtri",
+      "syntax": "Convolution: risposta.wav",
+      "summary": "Applica una risposta all'impulso: riverberi, correzioni di stanza misurate, filtri lineari.",
+      "details": "<p>Il file deve essere WAV, FLAC o OGG e il suo sample rate deve coincidere con quello del dispositivo, altrimenti il convolutore non viene creato.</p><p>Il percorso è relativo al file di configurazione. Se il file sta nella cartella config o in una sua sottocartella, modificarlo ricarica la configurazione da solo.</p><p>La latenza dipende dal tipo di risposta: una lineare ha metà della lunghezza del file, una a fase minima molto meno.</p>",
+      "example": "Convolution: chiesa.wav",
+      "warn": "Una risposta lunga costa CPU e aggiunge latenza: male per i giochi, bene per la musica."
+    },
+    {
+      "id": "delay",
+      "name": "Delay",
+      "cat": "Filtri",
+      "syntax": "Delay: 7.3 ms",
+      "summary": "Ritarda i canali selezionati. Serve ad allineare diffusori posti a distanze diverse.",
+      "details": "<p>Preferisci i millisecondi: restano identici a qualsiasi sample rate. Un millisecondo vale circa 34,3 cm d'aria a 20 °C.</p><p>Si ritardano i diffusori <b>più vicini</b> fino a farli arrivare insieme a quello più lontano, che resta il riferimento a 0 ms. Con il sub, il ritardo aiuta anche l'incrocio con le casse.</p>",
+      "example": "Channel: L R\nDelay: 7.3 ms",
+      "warn": "Un delay sbagliato si sente come suono «sfocato» o proveniente da due punti: meglio 0 che un valore a caso."
+    },
+    {
+      "id": "copy",
+      "name": "Copy",
+      "cat": "Routing",
+      "syntax": "Copy: L=L+0.5*R",
+      "summary": "Sostituisce o somma il segnale di un canale con altri, con fattori. Crea canali virtuali e corregge il routing.",
+      "details": "<p><code>Copy: L=L+0.5*R</code> aggiunge metà del destro al sinistro. <code>Copy: L=R</code> sostituisce il sinistro col destro. Il fattore può essere in dB: <code>Copy: L=R+-6dB*C</code>.</p><p>Più assegnazioni stanno sulla stessa riga, separate da spazio. Un canale che non esiste (per esempio <code>L2</code>) diventa un canale virtuale, utile per filtrare una copia senza toccare l'originale.</p><p>Attenzione: Copy <b>sostituisce</b> il target. Per aggiungere, il target deve comparire anche tra le sorgenti.</p>",
+      "example": "Copy: L2=L R2=R\nChannel: L2 R2\nFilter: ON HP Fc 400 Hz\nDelay: 22 ms\nCopy: L=0.65*L+0.35*L2 R=0.65*R+0.35*R2",
+      "warn": "«Copy: L=2» assegna il canale 2, non il valore 2: per le costanti serve il punto decimale (2.0)."
+    },
+    {
+      "id": "include",
+      "name": "Include",
+      "cat": "Controllo",
+      "syntax": "Include: profilo.txt",
+      "summary": "Carica un altro file di configurazione come se il suo contenuto fosse scritto qui.",
+      "details": "<p>È il meccanismo con cui <code>config.txt</code> sceglie il profilo attivo: cambia il nome dopo Include e tutto il resto segue.</p><p>Il percorso è relativo al file che contiene la riga. La configurazione viene ricaricata da sola quando il file incluso cambia. Si possono annidare più Include, ma evita i cicli.</p>",
+      "example": "Include: cinema.txt",
+      "warn": ""
+    },
+    {
+      "id": "device",
+      "name": "Device",
+      "cat": "Controllo",
+      "syntax": "Device: High Definition Audio Device Speakers",
+      "summary": "Limita i comandi successivi a un dispositivo di uscita. Se il pattern non corrisponde, tutto viene ignorato fino al prossimo Device.",
+      "details": "<p>Il pattern è una lista di parole che devono comparire <b>tutte</b> nella stringa «nome dispositivo + nome connessione + GUID». Più pattern alternativi si separano con <code>;</code>. La parola <code>all</code> corrisponde sempre.</p><p>Il modo più semplice per generare la riga giusta è il pulsante dentro il Configurator di EqualizerAPO.</p>",
+      "example": "Device: High Definition Audio Device Speakers; Benchmark",
+      "warn": "Device non può stare dentro un If: ha priorità più alta e viene valutato prima."
+    },
+    {
+      "id": "stage",
+      "name": "Stage",
+      "cat": "Controllo",
+      "syntax": "Stage: pre-mix",
+      "summary": "Sceglie in quale fase dell'audio vengono applicati i comandi: pre-mix, post-mix o capture.",
+      "details": "<p><b>post-mix</b> (default per le uscite) lavora dopo il mix: più efficiente, un solo passaggio. <b>pre-mix</b> lavora per applicazione, prima del mix: più costoso, ma è l'unico posto dove conosci il numero di canali in ingresso, quindi serve per l'upmix. <b>capture</b> vale per i dispositivi di ingresso.</p>",
+      "example": "Stage: pre-mix\nIf: inputChannelCount == 2\n    Copy: SL=SL+L SR=SR+R\nEndIf:\nStage: post-mix",
+      "warn": ""
+    },
+    {
+      "id": "eval",
+      "name": "Eval",
+      "cat": "Avanzate",
+      "syntax": "Eval: freq = 3000",
+      "summary": "Calcola un'espressione e butta il risultato. Serve a definire variabili o a fare prove.",
+      "details": "<p>Variabili disponibili: <code>sampleRate</code>, <code>inputChannelCount</code>, <code>outputChannelCount</code>, <code>deviceName</code>, <code>connectionName</code>, <code>deviceGuid</code>, <code>stage</code>. Costanti: <code>pi</code>, <code>e</code>.</p><p>Funzioni: <code>sin cos tan sqrt log10 exp min max abs</code>, <code>regexSearch</code>, <code>regexReplace</code>, <code>readRegString</code>, <code>readRegDWORD</code>, <code>str2dbl</code>, <code>strlen</code>.</p><p>Le variabili valgono solo durante il caricamento della configurazione: non sono uno stato permanente.</p>",
+      "example": "Eval: freq = 3000\nEval: Q = 1/sqrt(2)\nFilter: ON IIR Order 2 Coefficients `a0` `a1` `a2` `b0` `b1` `b2`",
+      "warn": ""
+    },
+    {
+      "id": "if",
+      "name": "If / ElseIf / Else / EndIf",
+      "cat": "Avanzate",
+      "syntax": "If: sampleRate == 48000",
+      "summary": "Esegue un blocco di comandi solo se una condizione è vera. Si può annidare.",
+      "details": "<p>Utile per filtri diversi a 44,1 e 48 kHz, per l'upmix solo su ingressi stereo, per accendere un correttore solo su un certo dispositivo. <code>EndIf:</code> chiude il blocco e vuole i due punti finali.</p>",
+      "example": "If: sampleRate == 48000\n    Filter: ON LP Fc 18000 Hz\nElse:\n    Filter: ON LP Fc 16000 Hz\nEndIf:",
+      "warn": "Un If senza EndIf fa ignorare tutto quello che segue: controlla sempre la chiusura."
+    },
+    {
+      "id": "vstplugin",
+      "name": "VSTPlugin",
+      "cat": "Avanzate",
+      "syntax": "VSTPlugin: Library VSTPlugins\\TDR Nova.dll",
+      "summary": "Carica un plugin VST2 (file .dll) sul canale selezionato.",
+      "details": "<p>Sintassi completa: <code>VSTPlugin: Library &lt;file.dll&gt; ChunkData &lt;dati&gt;</code>. I dati ChunkData sono lo stato del plugin e li scrive l'Editor di EqualizerAPO quando salvi i parametri: a mano conviene non toccarli.</p><p>L'architettura deve corrispondere a quella di EqualizerAPO (32 o 64 bit). Un plugin instabile può far cadere tutto l'audio del dispositivo.</p>",
+      "example": "VSTPlugin: Library VSTPlugins\\TDR Nova.dll",
+      "warn": "Tieni sempre un profilo senza VST come paracadute: se il plugin crasha, l'audio sparisce."
+    },
+    {
+      "id": "loudnesscorrection",
+      "name": "LoudnessCorrection",
+      "cat": "Filtri",
+      "syntax": "LoudnessCorrection: State 1 ReferenceLevel 0 ReferenceOffset 0 Attenuation 1.0",
+      "summary": "Compensa dinamicamente bassi e alti in funzione del volume master di Windows.",
+      "details": "<p>È una direttiva reale del motore EqualizerAPO 1.4.2, ma mancava dal manager. <code>State</code> abilita il filtro; <code>ReferenceLevel</code> e <code>ReferenceOffset</code> definiscono il riferimento; <code>Attenuation</code> regola l'intensità tra 0 e 1.</p><p>La compensazione segue il volume dell'endpoint audio e aggiorna due filtri shelving. Non sostituisce una misura della stanza: serve a mantenere un bilanciamento percettivo simile quando ascolti piano.</p>",
+      "example": "LoudnessCorrection: State 1 ReferenceLevel 0 ReferenceOffset 0 Attenuation 0.75",
+      "warn": "Parti da Attenuation 0.5-0.75: a volume basso il valore 1 può enfatizzare troppo i bassi."
+    },
+    {
+      "id": "comment",
+      "name": "Commento (#)",
+      "cat": "Base",
+      "syntax": "# testo libero",
+      "summary": "Tutto ciò che segue # viene ignorato da EqualizerAPO. Serve a spiegare il perché di un blocco.",
+      "details": "<p>I commenti sono l'unica documentazione che sopravvive: tra sei mesi «+3 dB a 2,5 kHz» non ti dirà più perché l'hai messo. Scrivilo.</p><p>Le righe che non rispettano il formato <code>Comando: parametri</code> vengono ignorate in silenzio, quindi un errore di battitura non dà errore: diventa semplicemente un commento di fatto.</p>",
+      "example": "# Centrale alzato per i dialoghi, non toccare: misurato con REW il 12/11",
+      "warn": ""
+    }
+  ],
+  "filterTypes": [
+    { "type": "PK / PEQ", "desc": "Campana simmetrica (parametrico).", "fc": "sì", "gain": "sì", "q": "sì", "use": "Correzioni puntuali: un picco a 3 kHz, un buco a 200 Hz." },
+    { "type": "Modal", "desc": "Campana con coda per risonanze di stanza (T60 target).", "fc": "sì", "gain": "sì", "q": "sì", "use": "Rimbombi che durano nel tempo, non solo picchi." },
+    { "type": "LP / LPQ", "desc": "Passa-basso: taglia sopra Fc. LPQ ha Q regolabile.", "fc": "sì", "gain": "—", "q": "LPQ sì", "use": "Togliere acuti che il tweeter non regge, limitare il rumore." },
+    { "type": "HP / HPQ", "desc": "Passa-alto: taglia sotto Fc. HPQ ha Q regolabile.", "fc": "sì", "gain": "—", "q": "HPQ sì", "use": "Liberare il sub dai medi, togliere il rumore sotto 30 Hz." },
+    { "type": "BP", "desc": "Passa-banda: lascia passare solo attorno a Fc.", "fc": "sì", "gain": "—", "q": "sì", "use": "Isolare una banda per effetti o misure." },
+    { "type": "LS / LSC", "desc": "Shelving basso: alza o abbassa tutto sotto Fc. LSC imposta la pendenza in dB/ottava.", "fc": "sì", "gain": "sì", "q": "LSC sì", "use": "Dare corpo o togliere peso in blocco." },
+    { "type": "HS / HSC", "desc": "Shelving alto: alza o abbassa tutto sopra Fc. HSC imposta la pendenza in dB/ottava.", "fc": "sì", "gain": "sì", "q": "HSC sì", "use": "Ammorbidire o ravvivare gli acuti." },
+    { "type": "LS 6dB / 12dB", "desc": "Shelving basso a frequenza d'angolo, pendenza fissa.", "fc": "sì", "gain": "sì", "q": "—", "use": "Curve semplici, senza dover scegliere Q." },
+    { "type": "HS 6dB / 12dB", "desc": "Shelving alto a frequenza d'angolo, pendenza fissa.", "fc": "sì", "gain": "sì", "q": "—", "use": "Curve semplici, senza dover scegliere Q." },
+    { "type": "NO", "desc": "Notch: taglio strettissimo a Fc.", "fc": "sì", "gain": "—", "q": "sì", "use": "Ronzio, fischio, una risonanza singola." },
+    { "type": "AP", "desc": "All-pass: cambia solo la fase, non il volume.", "fc": "sì", "gain": "—", "q": "sì", "use": "Allineare la fase tra casse o tra sub e frontali." },
+    { "type": "IIR", "desc": "Filtro generico a coefficienti personalizzati.", "fc": "—", "gain": "—", "q": "—", "use": "Solo se sai cosa stai facendo: costoso e poco leggibile." }
+  ],
+  "channels": [
+    { "id": "L", "name": "Sinistro", "note": "Frontale sinistro" },
+    { "id": "R", "name": "Destro", "note": "Frontale destro" },
+    { "id": "C", "name": "Centrale", "note": "Dialoghi e voce" },
+    { "id": "LFE", "name": "Subwoofer", "note": "Canale .1" },
+    { "id": "SL", "name": "Surround sinistro", "note": "Laterale o posteriore, secondo il layout" },
+    { "id": "SR", "name": "Surround destro", "note": "Laterale o posteriore, secondo il layout" },
+    { "id": "RL", "name": "Rear sinistro", "note": "Solo 7.1" },
+    { "id": "RR", "name": "Rear destro", "note": "Solo 7.1" },
+    { "id": "RC", "name": "Rear centrale", "note": "Raro" },
+    { "id": "all", "name": "Tutti", "note": "Ogni canale disponibile" },
+    { "id": "1…8", "name": "Per numero", "note": "Quando il layout non è standard" }
+  ],
+  "expressions": {
+    "constants": [
+      ["sampleRate", "Sample rate corrente in Hz (44100, 48000…)"],
+      ["inputChannelCount", "Canali in ingresso alla fase corrente"],
+      ["outputChannelCount", "Canali in uscita dalla fase corrente"],
+      ["deviceName", "Nome del dispositivo audio"],
+      ["connectionName", "Nome della connessione (es. Speakers)"],
+      ["deviceGuid", "GUID dell'endpoint audio"],
+      ["stage", "pre-mix, post-mix o capture"],
+      ["pi / e", "Costanti matematiche"]
+    ],
+    "functions": [
+      ["abs, min, max, sum", "Valore assoluto, minimo, massimo, somma"],
+      ["sin, cos, tan, sinh, cosh, tanh", "Funzioni trigonometriche"],
+      ["ln, log, log10, exp, sqrt", "Logaritmi, esponenziale, radice"],
+      ["regexSearch(regex, testo)", "Prima corrispondenza, con gruppi di cattura"],
+      ["regexReplace(regex, testo, sostituto)", "Sostituisce tutte le corrispondenze"],
+      ["readRegString(chiave, valore)", "Legge una stringa dal registro (REG_SZ)"],
+      ["readRegDWORD(chiave, valore)", "Legge un intero dal registro (REG_DWORD)"],
+      ["str2dbl, strlen, tolower, toupper", "Conversioni e stringhe"]
+    ]
+  },
+  "recipes": [
+    {
+      "title": "Allineare i diffusori con il Delay",
+      "desc": "Prendi la distanza del diffusore più lontano come riferimento (0 ms) e ritarda gli altri di (distanza_riferimento − distanza) / 343 metri al secondo.",
+      "code": "# Reference: surround a 3.00 m\nChannel: L R\nDelay: 7.3 ms\nChannel: C\nDelay: 6.4 ms\nChannel: LFE\nDelay: 6.1 ms\nChannel: SL SR\nDelay: 0 ms"
+    },
+    {
+      "title": "Togliere il rumore sotto 30 Hz",
+      "desc": "Un passa-alto su tutti i canali libera il sub e gli amplificatori da energia inutile. Non metterlo solo su LFE: il bass management può ridirigere i bassi.",
+      "code": "Channel: all\nFilter: ON HP Fc 30 Hz"
+    },
+    {
+      "title": "Domare un rimbombo",
+      "desc": "Un taglio stretto sulla frequenza che rimbomba. Q alto = intervento chirurgico, Q basso = correzione larga.",
+      "code": "Channel: all\nFilter: ON PK Fc 62 Hz Gain -5 dB Q 6"
+    },
+    {
+      "title": "Dialoghi più chiari",
+      "desc": "Alza la presenza del centrale tra 2 e 3 kHz e toglie il fango sotto 300 Hz. Poco, non troppo: 3 dB si sentono già.",
+      "code": "Channel: C\nPreamp: +3 dB\nFilter: ON PK Fc 2500 Hz Gain +3 dB Q 1.2\nFilter: ON PK Fc 350 Hz Gain -2 dB Q 1.0"
+    },
+    {
+      "title": "Scambiare i posteriori (cavi invertiti)",
+      "desc": "Copia i due canali in canali temporanei, poi riassegnali incrociati. Funziona senza toccare i cavi.",
+      "code": "Copy: SL_TMP=SL SR_TMP=SR\nCopy: SL=SR_TMP SR=SL_TMP"
+    },
+    {
+      "title": "Canale ambiente per la musica",
+      "desc": "Copia L/R in canali virtuali, filtra la banda utile, ritarda e rimixa al 35%. Più il mix è alto, più l'effetto è largo.",
+      "code": "Copy: L2=L R2=R\nChannel: L2 R2\nFilter: ON HP Fc 400 Hz\nFilter: ON LP Fc 5000 Hz\nDelay: 22 ms\nCopy: L=0.65*L+0.35*L2 R=0.65*R+0.35*R2"
+    },
+    {
+      "title": "Headroom senza clipping",
+      "desc": "Somma il guadagno positivo più alto di ogni canale e mettilo come Preamp negativo. Il pannello «Salute del profilo» lo calcola da solo.",
+      "code": "Preamp: -6 dB\n# se il boost massimo è +6 dB, il margine è zero: il segnale arriva a 0 dBFS"
+    },
+    {
+      "title": "Upmix stereo → 5.1",
+      "desc": "Va fatto in pre-mix, dove EqualizerAPO conosce il numero di canali in ingresso. Copia i frontali sui surround solo quando l'ingresso è stereo.",
+      "code": "Stage: pre-mix\nIf: inputChannelCount == 2\n    Copy: SL=SL+L SR=SR+R\nEndIf:\nStage: post-mix"
+    }
+  ]
+}

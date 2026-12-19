@@ -1,0 +1,4 @@
+# Example Equalizer APO entry point.
+# Copy one profile beside this file and change the Include line.
+
+Include: 5.1-balanced.txt

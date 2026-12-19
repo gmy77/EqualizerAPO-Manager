@@ -1,0 +1,23 @@
+# Generic 5.1 cinema profile: clear dialogue, controlled LFE.
+
+Preamp: -10 dB
+
+Channel: L R
+Preamp: +2 dB
+Filter: ON HP Fc 45 Hz
+
+Channel: C
+Preamp: +4 dB
+Filter: ON HP Fc 90 Hz
+Filter: ON PK Fc 300 Hz Gain -1.5 dB Q 1.0
+Filter: ON PK Fc 2800 Hz Gain +2 dB Q 1.3
+
+Channel: LFE
+Preamp: +6 dB
+Filter: ON HP Fc 25 Hz
+Filter: ON LP Fc 115 Hz
+
+Channel: SL SR
+Preamp: +4 dB
+Filter: ON HP Fc 100 Hz
+Filter: ON LP Fc 8000 Hz

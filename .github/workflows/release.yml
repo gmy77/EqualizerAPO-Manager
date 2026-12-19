@@ -1,0 +1,35 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate tag and VERSION
+        shell: pwsh
+        run: |
+          $expected = "v$((Get-Content VERSION -Raw).Trim())"
+          if ("${{ github.ref_name }}" -ne $expected) {
+            throw "Tag ${{ github.ref_name }} does not match VERSION ($expected)"
+          }
+      - name: Build release archive
+        shell: pwsh
+        run: |
+          $name = "EqualizerAPO-Manager-${{ github.ref_name }}"
+          New-Item -ItemType Directory -Path $name | Out-Null
+          Copy-Item assets, examples, tools, web, tests, CHANGELOG.md, CONTRIBUTING.md, launch.bat, LICENSE, README.md, SECURITY.md, server.py, VERSION -Destination $name -Recurse
+          Compress-Archive -Path $name -DestinationPath "$name.zip"
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: EqualizerAPO-Manager-${{ github.ref_name }}.zip
+          generate_release_notes: true

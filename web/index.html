@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EqualizerAPO Manager</title>
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M3 12h2l2-6 3 14 3-11 2 6 2-3h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>EqualizerAPO <b>Manager</b></span>
+    <span class="version-chip" id="appVersion">v-</span>
+  </div>
+
+  <div class="active-chip" id="activeChip" title="Profilo caricato da config.txt">
+    <span class="dot"></span>
+    <span class="label">attivo</span>
+    <b id="activeName">—</b>
+  </div>
+
+  <div class="top-actions">
+    <span class="state-badge" id="adminBadge" title="Per salvare in Program Files servono i permessi di amministratore">admin</span>
+    <button class="btn ghost" id="btnOpenFolder" title="Apri la cartella config in Esplora file">Cartella</button>
+    <button class="btn ghost" id="btnOpenEditor" title="Apri l'Editor originale di EqualizerAPO">Editor APO</button>
+    <button class="btn ghost" id="btnReload" title="Ricarica il profilo dal disco (Ctrl+R)">Ricarica</button>
+    <button class="btn primary" id="btnSave" title="Salva su disco (Ctrl+S)">Salva</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="profile">Profilo</button>
+  <button class="tab" data-tab="commands">Comandi</button>
+  <button class="tab" data-tab="profiles">Profili</button>
+  <button class="tab" data-tab="guide">Guida</button>
+  <span class="tab-spacer"></span>
+  <span class="dirty-flag" id="dirtyFlag" hidden>modifiche non salvate</span>
+</nav>
+
+<div class="banner" id="banner" hidden></div>
+
+<main>
+  <!-- ================= PROFILO ================= -->
+  <section class="view active" id="view-profile">
+    <div class="profile-grid">
+      <div class="editor-pane card">
+        <div class="pane-head">
+          <div>
+            <div class="pane-title" id="fileName">—</div>
+            <div class="pane-sub" id="fileMeta">—</div>
+          </div>
+          <div class="pane-actions">
+            <button class="btn ghost sm" id="btnHistory" title="Backup automatici di questo file">Cronologia</button>
+            <button class="btn ghost sm" id="btnOpenFile" title="Apri con l'app predefinita">Apri file</button>
+          </div>
+        </div>
+        <div class="line-list" id="lineList"></div>
+        <div class="line-list-foot">
+          <button class="btn ghost sm" id="btnAddEnd">+ Riga vuota</button>
+          <span class="hint">Clic su una riga per modificarla · Ctrl+S salva</span>
+        </div>
+      </div>
+
+      <aside class="side-pane">
+        <div class="card" id="diagnosticsCard">
+          <div class="card-head">
+            <h2>Salute del profilo</h2>
+            <span class="pill" id="diagPill">—</span>
+          </div>
+          <div id="diagnostics" class="diag"></div>
+        </div>
+
+        <div class="card" id="addCard">
+          <div class="card-head">
+            <h2>Aggiungi comando</h2>
+          </div>
+          <div class="add-form">
+            <label class="field">
+              <span class="field-label">Comando</span>
+              <select id="addCmd"></select>
+            </label>
+            <div id="addFields" class="fields"></div>
+            <div class="preview"><span class="preview-label">Riga</span><code id="addPreview">—</code></div>
+            <div class="add-actions">
+              <button class="btn primary sm" id="btnAddAppend">Aggiungi in fondo</button>
+              <button class="btn ghost sm" id="btnAddAfter">Inserisci dopo la selezione</button>
+            </div>
+            <div class="hint" id="addHint"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= COMANDI ================= -->
+  <section class="view" id="view-commands">
+    <div class="commands-head">
+      <input type="search" id="cmdSearch" class="search" placeholder="Cerca un comando, un parametro, una funzione… (es. delay, clipping, Q)">
+      <div class="chips" id="cmdCats"></div>
+    </div>
+    <div id="commandList" class="command-list"></div>
+
+    <div class="card table-card">
+      <div class="card-head"><h2>Tipi di filtro</h2></div>
+      <table class="ref-table">
+        <thead><tr><th>Tipo</th><th>Cosa fa</th><th>Fc</th><th>Gain</th><th>Q</th><th>Quando usarlo</th></tr></thead>
+        <tbody id="filterTypesBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card table-card">
+      <div class="card-head"><h2>Identificatori di canale</h2></div>
+      <table class="ref-table">
+        <thead><tr><th>Codice</th><th>Canale</th><th>Note</th></tr></thead>
+        <tbody id="channelsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= PROFILI ================= -->
+  <section class="view" id="view-profiles">
+    <div class="profiles-head">
+      <div>
+        <h1>Profili</h1>
+        <p class="muted">Ogni file <code>.txt</code> nella cartella <code>config</code>. Il profilo attivo è quello richiamato da <code>config.txt</code>.</p>
+      </div>
+      <div class="pane-actions">
+        <button class="btn ghost" id="btnNewProfile">Nuovo profilo</button>
+        <button class="btn ghost" id="btnImportPackage">Importa pacchetto</button>
+        <button class="btn ghost" id="btnExportProfile">Esporta profilo</button>
+        <button class="btn ghost" id="btnOpenBackups">Backup</button>
+        <input id="packageFile" type="file" accept=".zip,application/zip" hidden>
+      </div>
+    </div>
+    <div class="profile-cards" id="profileCards"></div>
+  </section>
+
+  <!-- ================= GUIDA ================= -->
+  <section class="view" id="view-guide">
+    <div class="guide-grid">
+      <div class="card">
+        <div class="card-head"><h2>Come funziona la configurazione</h2></div>
+        <div class="prose">
+          <p>EqualizerAPO legge <code>C:\Program Files\EqualizerAPO\config\config.txt</code> per ogni dispositivo a cui è agganciato. Ogni riga è un comando nel formato <code>Comando: parametri</code>.</p>
+          <p>Il file principale non contiene i filtri: contiene una riga <code>Include: nomeprofilo.txt</code>. Cambiando quel nome cambi tutto il suono. Questa app riscrive quella riga per te quando premi <b>Attiva</b>.</p>
+          <p>I comandi che modificano il suono valgono per i canali scelti con <code>Channel:</code> e restano attivi fino al Channel successivo. I comandi di controllo (<code>Include</code>, <code>Device</code>, <code>Stage</code>) seguono regole proprie.</p>
+          <p>Le righe che non rispettano il formato vengono <b>ignorate in silenzio</b>: un comando scritto male non dà errore, semplicemente non fa nulla. Per questo il pannello «Salute del profilo» segnala i comandi sconosciuti.</p>
+          <p>Dopo il salvataggio EqualizerAPO ricarica la configurazione da solo: non serve riavviare l'audio.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Espressioni</h2></div>
+        <div class="prose">
+          <p>Variabili disponibili nei comandi <code>Eval</code>, <code>If</code> e nelle espressioni tra backtick:</p>
+          <table class="ref-table compact" id="exprConstants"></table>
+          <p style="margin-top:14px">Funzioni principali:</p>
+          <table class="ref-table compact" id="exprFunctions"></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card table-card">
+      <div class="card-head"><h2>Ricette pronte</h2></div>
+      <div class="recipes" id="recipes"></div>
+    </div>
+  </section>
+</main>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 id="modalTitle">—</h2>
+      <button class="icon-btn" id="modalClose" aria-label="Chiudi">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
